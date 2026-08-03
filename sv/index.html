@@ -150,8 +150,9 @@
       </div>
     </div>
     <figure class="hero-media">
-      <video id="heroVideo" autoplay muted loop playsinline preload="auto" poster="/assets/img/hero-poster-960.webp" aria-label="Prisuppgift och planering av ett byggprojekt från S&amp;A The Builders">
-        <source src="/assets/img/hero-video.mp4" type="video/mp4">
+      <img id="heroPoster" src="/assets/img/hero-poster-960.webp" srcset="/assets/img/hero-poster-480.webp 480w, /assets/img/hero-poster-960.webp 960w, /assets/img/hero-poster-1440.webp 1440w" sizes="(min-width: 900px) 50vw, 100vw" alt="Prisuppgift och planering av ett byggprojekt från S&amp;A The Builders" fetchpriority="high">
+      <video id="heroVideo" muted loop playsinline preload="none" aria-hidden="true" hidden>
+        <source data-src="/assets/img/hero-video.mp4" type="video/mp4">
       </video>
     </figure>
   </section>
@@ -767,6 +768,6 @@
 </div>
 
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-<script src="/assets/js/main.js?v=5" defer></script>
+<script src="/assets/js/main.js?v=6" defer></script>
 </body>
 </html>

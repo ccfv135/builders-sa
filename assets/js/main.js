@@ -17,6 +17,29 @@
 })();
 
 // ---------------------------------------------------------------
+// Hero video — el póster WebP es el LCP; el vídeo solo se carga tras
+// el evento load, y nunca si el usuario prefiere movimiento reducido
+// o tiene el ahorro de datos activado.
+// ---------------------------------------------------------------
+(function () {
+  const video = document.getElementById('heroVideo');
+  if (!video) return;
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const saveData = navigator.connection && navigator.connection.saveData;
+  if (prefersReducedMotion || saveData) return;
+  window.addEventListener('load', () => {
+    const source = video.querySelector('source[data-src]');
+    if (!source) return;
+    source.src = source.dataset.src;
+    video.load();
+    video.addEventListener('canplay', () => {
+      video.hidden = false;
+      video.play().catch(() => {});
+    }, { once: true });
+  });
+})();
+
+// ---------------------------------------------------------------
 // Header scroll progress + mobile menu
 // ---------------------------------------------------------------
 const scrollProgress = document.getElementById('scrollProgress');
