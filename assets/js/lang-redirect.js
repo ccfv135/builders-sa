@@ -18,6 +18,27 @@
   var pageLang = document.documentElement.lang || 'es';
   var path = window.location.pathname;
 
+  // Páginas cuyo slug cambia por idioma (no solo el prefijo), como la
+  // landing "Reformar sin estar en España" / "Renovating from Abroad".
+  // La lógica genérica de abajo asume que el slug es el mismo en todos los
+  // idiomas; estas parejas necesitan su propio mapa explícito.
+  var SLUG_OVERRIDES = [
+    { es: '/reformar-sin-estar-en-espana/', en: '/renovating-from-abroad/' }
+  ];
+  function slugOverridePath(lang) {
+    for (var i = 0; i < SLUG_OVERRIDES.length; i++) {
+      var group = SLUG_OVERRIDES[i];
+      for (var key in group) {
+        var groupPath = key === 'es' ? group[key] : '/' + key + group[key];
+        if (path === groupPath) {
+          if (!group[lang]) return null;
+          return lang === 'es' ? group[lang] : '/' + lang + group[lang];
+        }
+      }
+    }
+    return null;
+  }
+
   var BANNER_TEXT = {
     es: { msg: 'Puede que prefieras ver esta web en español.', btn: 'Ver en español', close: 'Cerrar' },
     en: { msg: 'It looks like you might prefer English.', btn: 'View in English', close: 'Close' },
@@ -42,6 +63,8 @@
     return suffix && suffix.charAt(0) === '/' ? suffix : '/' + (suffix || '');
   }
   function urlForLang(lang) {
+    var override = slugOverridePath(lang);
+    if (override) return override;
     var suffix = canonicalPath();
     return lang === 'es' ? suffix : '/' + lang + suffix;
   }
