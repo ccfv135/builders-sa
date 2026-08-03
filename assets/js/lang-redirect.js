@@ -1,23 +1,25 @@
-// Idioma del cliente. Se carga de forma síncrona y lo antes posible en <head>
-// para decidir antes de pintar nada.
+// Idioma del cliente. Se carga de forma síncrona y lo antes posible en <head>.
 //
-// - Primera visita a la raíz ("/"): NUNCA se redirige automáticamente. Si el
-//   idioma del dispositivo coincide con uno soportado distinto del español,
-//   se muestra un banner descartable sugiriendo cambiar de idioma.
-// - Primera visita directa a una página concreta (enlace, marcador,
-//   buscador): se respeta sin más, y se recuerda esa elección.
-// - Visitas siguientes: si el idioma guardado no coincide con el de la
-//   página actual, se lleva al cliente a la versión equivalente en su
-//   idioma (esto sí es una redirección, pero solo ocurre una vez que el
-//   cliente ya ha elegido idioma explícitamente, en esta visita o en una
-//   anterior).
+// - Nunca se redirige automáticamente por detección de idioma. Si el idioma
+//   preferido del navegador (navigator.languages) está soportado y no
+//   coincide con el de la página actual, se muestra una barra discreta con
+//   enlace a la versión equivalente de la página actual (no a la home) y
+//   una X para descartarla. El descarte se recuerda 90 días (localStorage).
+// - Solo se guarda una preferencia de idioma (cookie builders_lang, 1 año)
+//   cuando el cliente elige explícitamente: pulsando el selector de idioma
+//   o el botón de la barra de sugerencia.
+// - Una vez guardada esa preferencia, si el cliente llega a una página en
+//   otro idioma, se le lleva a la versión equivalente en su idioma elegido.
 (function () {
   var SUPPORTED = ['es', 'en', 'de', 'nl', 'sv', 'fr', 'ru'];
   var COOKIE_NAME = 'builders_lang';
+  var DISMISS_KEY = 'builders_lang_suggest_dismissed';
+  var DISMISS_DAYS = 90;
   var pageLang = document.documentElement.lang || 'es';
   var path = window.location.pathname;
 
   var BANNER_TEXT = {
+    es: { msg: 'Puede que prefieras ver esta web en español.', btn: 'Ver en español', close: 'Cerrar' },
     en: { msg: 'It looks like you might prefer English.', btn: 'View in English', close: 'Close' },
     de: { msg: 'Möchten Sie diese Seite lieber auf Deutsch ansehen?', btn: 'Auf Deutsch ansehen', close: 'Schließen' },
     nl: { msg: 'Wilt u deze website liever in het Nederlands bekijken?', btn: 'Bekijk in het Nederlands', close: 'Sluiten' },
@@ -42,6 +44,29 @@
   function urlForLang(lang) {
     var suffix = canonicalPath();
     return lang === 'es' ? suffix : '/' + lang + suffix;
+  }
+  function isDismissed() {
+    try {
+      var raw = window.localStorage.getItem(DISMISS_KEY);
+      if (!raw) return false;
+      var until = parseInt(raw, 10);
+      return !isNaN(until) && Date.now() < until;
+    } catch (e) {
+      return false;
+    }
+  }
+  function dismiss() {
+    try {
+      window.localStorage.setItem(DISMISS_KEY, String(Date.now() + DISMISS_DAYS * 24 * 60 * 60 * 1000));
+    } catch (e) { /* localStorage no disponible: la barra podrá reaparecer, no es crítico */ }
+  }
+  function preferredSupportedLang() {
+    var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || navigator.userLanguage || 'en'];
+    for (var i = 0; i < langs.length; i++) {
+      var code = (langs[i].split('-')[0] || '').toLowerCase();
+      if (SUPPORTED.indexOf(code) !== -1) return code;
+    }
+    return null;
   }
 
   function showSuggestionBanner(target) {
@@ -73,7 +98,7 @@
       closeBtn.setAttribute('aria-label', t.close);
       closeBtn.textContent = '×';
       closeBtn.addEventListener('click', function () {
-        setCookie(COOKIE_NAME, 'es');
+        dismiss();
         bar.remove();
       });
 
@@ -87,22 +112,18 @@
 
   var stored = getCookie(COOKIE_NAME);
 
-  if (!stored) {
-    if (pageLang === 'es' && path === '/') {
-      var browserLang = ((navigator.language || navigator.userLanguage || 'en').split('-')[0] || 'en').toLowerCase();
-      if (SUPPORTED.indexOf(browserLang) !== -1 && browserLang !== 'es') {
-        showSuggestionBanner(browserLang);
-      }
-      // No se guarda cookie todavía: se decide al interactuar con el banner
-      // (o, si no hay banner que mostrar, se asume español por ser la home).
-    } else {
-      // Visita directa a una página concreta (enlace/marcador/buscador): se respeta.
-      setCookie(COOKIE_NAME, pageLang);
+  // Preferencia ya elegida explícitamente: se respeta en todas las páginas.
+  if (stored) {
+    if (stored !== pageLang) {
+      window.location.replace(urlForLang(stored));
     }
     return;
   }
 
-  if (stored !== pageLang) {
-    window.location.replace(urlForLang(stored));
+  // Sin preferencia guardada: nunca redirigir. A lo sumo, sugerir.
+  if (isDismissed()) return;
+  var preferred = preferredSupportedLang();
+  if (preferred && preferred !== pageLang) {
+    showSuggestionBanner(preferred);
   }
 })();
