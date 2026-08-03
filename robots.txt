@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /obra/
+Disallow: /admin/
+
+Sitemap: https://builders-sa.com/sitemap.xml

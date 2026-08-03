@@ -1,0 +1,37 @@
+.triaje-resultado { text-align: left; }
+.triaje-cabecera { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 1rem; }
+.triaje-cabecera h2 { font-size: 1.5rem; margin: 0; }
+
+.triaje-badge-severidad {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.4em 0.8em;
+  border-radius: 999px;
+}
+.triaje-badge-severidad.leve { background: rgba(90, 150, 90, 0.14); color: #3a6b3a; }
+.triaje-badge-severidad.moderada { background: rgba(200, 150, 40, 0.16); color: #8a6414; }
+.triaje-badge-severidad.grave { background: rgba(200, 110, 40, 0.16); color: #a05014; }
+.triaje-badge-severidad.requiere_inspeccion_urgente { background: rgba(190, 60, 50, 0.14); color: #a02e2e; }
+
+.triaje-explicacion { font-size: 1rem; color: var(--ink); margin-bottom: 1.5rem; }
+
+.triaje-aviso-inspeccion {
+  background: rgba(190, 60, 50, 0.08);
+  border: 1px solid rgba(190, 60, 50, 0.3);
+  border-radius: 4px;
+  padding: 1.1rem 1.3rem;
+  margin-bottom: 1.5rem;
+}
+.triaje-aviso-inspeccion strong { color: #a02e2e; display: block; margin-bottom: 0.3rem; }
+.triaje-aviso-inspeccion p { font-size: 0.9rem; color: var(--concrete); margin: 0; }
+
+.triaje-lista { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; margin: 1.2rem 0; }
+.triaje-lista li { font-size: 0.92rem; color: var(--concrete); padding-left: 1.1rem; position: relative; }
+.triaje-lista li::before { content: '—'; position: absolute; left: 0; color: var(--copper); }

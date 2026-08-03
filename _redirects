@@ -1,0 +1,2 @@
+# Canónica única: apex sin www (brief §9, §13). Cloudflare Pages sirve HTTPS automáticamente.
+https://www.builders-sa.com/* https://builders-sa.com/:splat 301!

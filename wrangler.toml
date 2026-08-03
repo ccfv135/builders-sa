@@ -1,0 +1,16 @@
+name = "builders-sa"
+pages_build_output_dir = "."
+compatibility_date = "2026-07-27"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "builders-sa-db"
+database_id = "28b9a1d0-da33-49f1-91d0-859e88dbe520"
+
+[[kv_namespaces]]
+binding = "PORTAL_TOKENS"
+id = "3d846b9a56f841598e61139baf2e32ab"
+
+[[r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "builders-sa-photos"

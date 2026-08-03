@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Editar avance de obra — S&amp;A The Builders</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+<link rel="stylesheet" href="/assets/css/main.css?v=13">
+<link rel="stylesheet" href="/assets/css/portal.css?v=2">
+<link rel="stylesheet" href="/assets/css/admin.css?v=3">
+</head>
+<body class="portal-body">
+
+<header class="portal-header">
+  <div class="container">
+    <a class="portal-header-brand" href="/">
+      <img src="/assets/img/logo.webp" alt="S&amp;A The Builders">
+      <span>The Builders — Admin</span>
+    </a>
+  </div>
+</header>
+
+<main class="container admin-main">
+
+  <section id="login-gate" class="admin-card">
+    <h2>Acceso</h2>
+    <p class="admin-help">Introduce el token de administración para gestionar las obras.</p>
+    <form id="login-form" class="admin-form">
+      <label for="admin-token">Token</label>
+      <input type="password" id="admin-token" name="admin-token" autocomplete="off" required>
+      <button type="submit" class="btn btn-primary">Entrar</button>
+    </form>
+    <p id="login-error" class="admin-error" hidden>Token incorrecto.</p>
+  </section>
+
+  <div id="admin-panel" hidden>
+
+    <p><a href="/admin/nueva-obra/">← Volver al panel</a></p>
+
+    <section class="admin-card">
+      <div id="obra-cabecera">Cargando…</div>
+    </section>
+
+    <section class="admin-card">
+      <h2>Datos generales</h2>
+      <form id="obra-general-form" class="admin-form">
+        <div class="admin-grid">
+          <div>
+            <label for="general_estado">Estado de la obra</label>
+            <select id="general_estado" name="estado">
+              <option value="planificacion">Planificación</option>
+              <option value="en_curso">En curso</option>
+              <option value="pausada">Pausada</option>
+              <option value="finalizada">Finalizada</option>
+            </select>
+          </div>
+          <div>
+            <label for="general_fecha_entrega">Fecha de entrega prevista</label>
+            <input type="date" id="general_fecha_entrega" name="fecha_entrega_prevista">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Guardar datos generales</button>
+      </form>
+      <div id="general-resultado" hidden></div>
+    </section>
+
+    <section class="admin-card">
+      <h2>Fases</h2>
+      <p class="admin-help">Solo se muestran las fases activas de esta obra. El avance global del portal se calcula a partir de estos porcentajes.</p>
+      <div id="fases-lista">Cargando…</div>
+    </section>
+
+    <section class="admin-card">
+      <h2>Partidas</h2>
+      <div id="partidas-lista">Cargando…</div>
+    </section>
+
+    <section class="admin-card">
+      <h2>Fotos e informes</h2>
+      <p class="admin-help">Sube las fotos de la semana, genera el borrador del informe con IA, revísalo y publícalo para que aparezca en el portal del cliente.</p>
+
+      <form id="fotos-upload-form" class="admin-form">
+        <div class="admin-grid">
+          <div>
+            <label for="fotos_semana">Semana (ej. 2026-W31)</label>
+            <input type="text" id="fotos_semana" name="semana" required>
+          </div>
+          <div>
+            <label for="fotos_input">Fotos</label>
+            <input type="file" id="fotos_input" name="fotos" accept="image/jpeg,image/png,image/webp" multiple required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">Subir fotos</button>
+      </form>
+      <div id="fotos-upload-resultado"></div>
+
+      <div class="admin-subcard">
+        <button type="button" id="btn-generar-informe" class="btn btn-primary">Analizar y generar borrador de esta semana</button>
+        <div id="informe-progreso"></div>
+      </div>
+
+      <div id="informe-revision" hidden>
+        <h3>Borrador del informe</h3>
+        <div id="informe-anomalias"></div>
+        <div id="informe-avance"></div>
+        <label for="informe_texto_es">Texto en español</label>
+        <textarea id="informe_texto_es" rows="6"></textarea>
+        <label for="informe_texto_cliente">Traducción al idioma del cliente (editable)</label>
+        <textarea id="informe_texto_cliente" rows="6"></textarea>
+        <p class="admin-help">Fotos de esta semana. Desmarca las que no quieras que vea el cliente; las que el sistema detectó con personas empiezan desmarcadas.</p>
+        <div id="informe-fotos-grid" class="fotos-grid"></div>
+        <button type="button" id="btn-guardar-borrador" class="btn btn-ghost">Guardar cambios</button>
+        <button type="button" id="btn-publicar-informe" class="btn btn-primary">Publicar informe</button>
+        <div id="informe-publicar-resultado"></div>
+      </div>
+    </section>
+
+  </div>
+
+</main>
+
+<script src="/assets/js/admin-obra.js?v=2" defer></script>
+</body>
+</html>
