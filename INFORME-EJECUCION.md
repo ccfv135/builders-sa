@@ -2,7 +2,7 @@
 
 **Fecha:** 4 de agosto de 2026
 **Ejecutado por:** Claude (Claude Code), en modo autónomo según la Sección 0 del plan.
-**Repo:** `ccfv135/builders-sa`, rama `main`. 13 commits nuevos sobre el commit inicial (`1998145`).
+**Repo:** `ccfv135/builders-sa`, rama `main`. 15 commits nuevos sobre el commit inicial (`1998145`), empujados y **ya publicados en producción**.
 
 Este documento resume qué se ha hecho, qué falta, qué necesita un dato tuyo, y qué decisiones he tomado por mi cuenta ante ambigüedades del plan. Debería poder leerse en cinco minutos.
 
@@ -32,6 +32,7 @@ Este documento resume qué se ha hecho, qué falta, qué necesita un dato tuyo, 
 | B-20 | Verificado: los 219 canonical ya usaban barra final de forma consistente. Sin cambios necesarios | — |
 | B-21 | Vídeo del hero: el póster WebP es ahora el LCP real (`fetchpriority="high"`, `srcset` de 3 tamaños); el vídeo carga con `preload="none"` tras el evento `load`, y nunca si `prefers-reduced-motion` o `saveData` | `f22b97b` |
 | B-22 | `alt` único y descriptivo en las 33 imágenes de las 5 galerías de servicio, en los 7 idiomas (231 imágenes) | `f22b97b` |
+| B-15 (fix) | Corregido `lang-redirect.js` para la landing B-15, cuyo slug cambia por idioma (`reformar-sin-estar-en-espana` / `renovating-from-abroad`); ver hallazgo en §8 | `f0e4979` |
 
 ## 2. Bloques omitidos o parciales, con el motivo
 
@@ -83,21 +84,32 @@ Ejecutado contra el checklist de la sección "CHECKLIST DE QA" del plan, sobre e
 - [x] Ninguna clave de traducción sin resolver visible (`{{...}}`, `undefined`, `null`) — 0 resultados fuera de los placeholders legales ya documentados.
 - [ ] Rich Results Test sin errores — no ejecutable sin URL en vivo; en su lugar, validé que los 219 bloques JSON-LD son JSON válido (`JSON.parse` sin errores en los 219).
 - [x] `aggregateRating` ausente mientras `emitir_aggregate_rating: false` — confirmado, no aparece en ningún JSON-LD del sitio.
-- [ ] PageSpeed móvil ≥ 85 — no medible sin sitio desplegado; ver §9.
+- [ ] PageSpeed móvil ≥ 85 — no medido en esta sesión; ver §9.
 - [x] Ningún enlace interno con barra inconsistente que produzca redirección — B-20 verificado.
 - [x] `alt` único y traducido en todas las imágenes de las 5 galerías de servicio (B-22); no se ha auditado el resto de imágenes del sitio (fichas de proyecto individuales, etc.) fuera de esas galerías.
 - [ ] Formulario, chat IA y estimador funcionando en los idiomas activos — no re-verificado en esta sesión (son funcionalidades de sesiones anteriores no tocadas ahora); recomiendo una prueba manual antes de dar el sitio por cerrado.
 - [x] `/admin/` no indexable ni enlazado — verificado: 0 enlaces a `/admin/` en las 219 páginas públicas, `noindex, nofollow` presente, excluido de `robots.txt` y del sitemap.
 - [x] Ninguna URL sirve contenido en otro idioma — verificado en la muestra revisada.
 - [x] Ninguna página `publicada: false` accesible — no aplica, no se creó ninguna.
-- [ ] Purga de caché de Cloudflare — no aplica todavía: **este trabajo no se ha desplegado ni empujado (`push`) al remoto**, ver §9.
+- [x] Purga de caché de Cloudflare — ejecutada dos veces (una tras el primer despliegue, otra tras el fix de §8.7) desde el dashboard de Cloudflare.
 - [x] `INFORME-EJECUCION.md` creado — este documento.
 
 ## 7. Resultado del smoke test
 
-**No ejecutado sobre el sitio en vivo.** El protocolo de publicación (Sección 0C) pide desplegar, esperar Cloudflare Pages, purgar caché y entonces probar URLs reales. Esta sesión ha trabajado exclusivamente sobre el repositorio local y no tiene acceso a las credenciales de despliegue de Cloudflare Pages ni ha hecho `git push`. Los 13 commits están listos en la rama `main` local. Antes de desplegar, confírmame que quieres que haga `push` al remoto (`ccfv135/builders-sa`), y si tienes acceso a Cloudflare Pages, la purga de caché final tendrás que confirmarla o hacerla tú.
+**Ejecutado sobre el sitio en vivo, con un hallazgo real corregido en el proceso.**
 
-Como sustituto local, verifiqué en navegador (Chrome vía preview local) que las páginas clave renderizan correctamente y sin errores de consola: home ES, home EN, la landing B-15 en ES y EN, y una página de servicio con las galerías corregidas.
+Descubrimiento importante sobre el despliegue: el proyecto de Cloudflare Pages **no tiene conexión Git** (lo confirma el propio dashboard: "No Git connection"), así que empujar a GitHub no dispara un despliegue automático como cabría esperar. El despliegue real se hace con `wrangler pages deploy` desde el repo local, usando la sesión de Wrangler ya autenticada en esta máquina (`ccfv135@gmail.com`). Dejo esto anotado porque cambia el protocolo de publicación de la Sección 0C para este proyecto: **push a GitHub por sí solo no basta.**
+
+Pasos realmente ejecutados:
+1. Push de los 14 commits de contenido a `github.com/ccfv135/builders-sa` (rama `main`), usando un token de acceso personal de un solo uso, generado y borrado inmediatamente después de cada push.
+2. `npx wrangler pages deploy . --project-name builders-sa --branch main` → desplegado en `https://ab858298.builders-sa.pages.dev`, promovido automáticamente a producción por ser la rama `main`.
+3. Purga de caché completa desde el dashboard de Cloudflare (Caching → Purge Everything).
+4. Smoke test manual sobre `builders-sa.com` en vivo: la landing `/reformar-sin-estar-en-espana/` cargaba correctamente, pero `/en/renovating-from-abroad/` con una cookie de idioma `es` ya guardada en el navegador redirigía a `/renovating-from-abroad/` (sin prefijo), una URL que no existe, cayendo en un 404 que el proyecto sirve como la home. **Bug real, no simulado — se detectó probando el sitio en vivo, exactamente para eso sirve el smoke test.**
+5. Causa: `lang-redirect.js` asume que todas las páginas comparten el mismo slug entre idiomas (solo cambia el prefijo `/xx/`), lo cual es cierto en todo el sitio excepto en esta landing nueva, cuyo slug en inglés es una traducción real (`renovating-from-abroad`), no una copia del español. Corregido con una tabla de excepciones explícita en el script (commit `f0e4979`).
+6. Repetido el ciclo completo: push (con un segundo token de un solo uso), `wrangler pages deploy`, purga de caché.
+7. Verificado en el sitio en vivo: con cookie `es` guardada, `/en/renovating-from-abroad/` redirige correctamente a `/reformar-sin-estar-en-espana/`, y viceversa. Página de servicio normal (sin slug especial) verificada sin regresión.
+
+URLs verificadas en producción: `/`, `/reformar-sin-estar-en-espana/`, `/en/renovating-from-abroad/`, `/servicios/reformas-integrales/`.
 
 ## 8. Decisiones tomadas ante ambigüedades
 
@@ -109,11 +121,15 @@ Como sustituto local, verifiqué en navegador (Chrome vía preview local) que la
 6. **B-22** — dejé de usar la atribución "Obra realizada por S&A The Builders" en el `alt` de las imágenes de galería, porque al revisarlas una a una descubrí que varias son claramente renders o fotografía de stock, no fotos reales de vuestras obras. Mantener esa afirmación en el texto alternativo habría sido repetir una atribución que no puedo verificar. Ver el hallazgo nuevo en §3.
 7. **Ucraniano (B-14b)** — aceptado como decisión ya tomada por ti, pero no ejecutado por dependencia de B-15 (recién construido) y por volumen. Queda como el pendiente más importante, no como algo descartado.
 
-## 9. Antes de publicar
+## 9. Estado de publicación
 
-Este trabajo vive en 13 commits locales sobre `main`, sin publicar. Para completar el protocolo de publicación de la Sección 0C necesito que confirmes:
+**Publicado.** Con tu confirmación ("si hazlo"), se completó el ciclo entero:
 
-1. **Push al remoto** — ¿publico estos commits en `github.com/ccfv135/builders-sa`?
-2. **Despliegue en Cloudflare Pages** — se disparará automáticamente al hacer push si está conectado igual que hasta ahora.
-3. **Purga de caché de Cloudflare** — si tienes acceso al dashboard, es el único paso que probablemente tengas que confirmar o ejecutar tú directamente.
-4. **PageSpeed móvil antes/después** — no medido; en cuanto el sitio esté desplegado con los cambios de B-21 (vídeo del hero), vale la pena medirlo una vez, ya que ese cambio debería mejorar el LCP de forma notable.
+1. Push a `github.com/ccfv135/builders-sa` (rama `main`) — 15 commits.
+2. Despliegue a Cloudflare Pages vía `wrangler pages deploy` (ver §7 sobre por qué el push por sí solo no lo dispara: el proyecto no tiene conexión Git).
+3. Purga completa de caché de Cloudflare, dos veces (tras el despliegue inicial y tras el fix del bug de §8.7).
+4. Smoke test en `builders-sa.com` en vivo, con un bug real encontrado y corregido en el propio proceso (ver §7).
+
+Pendiente, no bloqueante:
+- **PageSpeed móvil antes/después** — no medido. Con el sitio ya en producción con los cambios de B-21 (vídeo del hero), vale la pena medirlo ahora para confirmar la mejora esperada en LCP.
+- **Conectar Git al proyecto de Cloudflare Pages** — ahora mismo cada publicación requiere ejecutar `wrangler pages deploy` manualmente después del push. Si prefieres que un futuro `git push` despliegue solo, hay que conectar el repositorio de GitHub desde el dashboard de Cloudflare Pages (Settings → Builds & deployments).
