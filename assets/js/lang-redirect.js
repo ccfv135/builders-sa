@@ -11,7 +11,7 @@
 // - Una vez guardada esa preferencia, si el cliente llega a una página en
 //   otro idioma, se le lleva a la versión equivalente en su idioma elegido.
 (function () {
-  var SUPPORTED = ['es', 'en', 'de', 'nl', 'sv', 'fr', 'ru'];
+  var SUPPORTED = ['es', 'en', 'de', 'nl', 'sv', 'fr', 'ru', 'uk'];
   var COOKIE_NAME = 'builders_lang';
   var DISMISS_KEY = 'builders_lang_suggest_dismissed';
   var DISMISS_DAYS = 90;
@@ -46,7 +46,8 @@
     nl: { msg: 'Wilt u deze website liever in het Nederlands bekijken?', btn: 'Bekijk in het Nederlands', close: 'Sluiten' },
     sv: { msg: 'Vill du hellre se den här webbplatsen på svenska?', btn: 'Visa på svenska', close: 'Stäng' },
     fr: { msg: 'Préférez-vous consulter ce site en français ?', btn: 'Voir en français', close: 'Fermer' },
-    ru: { msg: 'Хотите просматривать этот сайт на русском языке?', btn: 'Смотреть на русском', close: 'Закрыть' }
+    ru: { msg: 'Хотите просматривать этот сайт на русском языке?', btn: 'Смотреть на русском', close: 'Закрыть' },
+    uk: { msg: 'Можливо, ви хочете переглянути цей сайт українською мовою?', btn: 'Переглянути українською', close: 'Закрити' }
   };
 
   function getCookie(name) {
