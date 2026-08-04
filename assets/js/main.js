@@ -108,7 +108,7 @@ if (langDropdown && langDropdownToggle && langDropdownMenu) {
   }
   document.querySelectorAll('.lang-dropdown-menu a, .footer-langs a').forEach((a) => {
     a.addEventListener('click', () => {
-      const m = (a.getAttribute('href') || '').match(/^\/(en|de|nl|sv|fr|ru)(\/|$)/);
+      const m = (a.getAttribute('href') || '').match(/^\/(en|de|nl|sv|fr|ru|uk)(\/|$)/);
       setLangCookie(m ? m[1] : 'es');
     });
   });
