@@ -23,7 +23,9 @@
   // La lógica genérica de abajo asume que el slug es el mismo en todos los
   // idiomas; estas parejas necesitan su propio mapa explícito.
   var SLUG_OVERRIDES = [
-    { es: '/reformar-sin-estar-en-espana/', en: '/renovating-from-abroad/', uk: '/remont-na-vidstani/' }
+    { es: '/reformar-sin-estar-en-espana/', en: '/renovating-from-abroad/', uk: '/remont-na-vidstani/' },
+    { es: '/guias/', en: '/guides/' },
+    { es: '/guias/cuanto-cuesta-una-reforma-en-torrevieja/', en: '/guides/renovation-costs-torrevieja/' }
   ];
   function slugOverridePath(lang) {
     for (var i = 0; i < SLUG_OVERRIDES.length; i++) {

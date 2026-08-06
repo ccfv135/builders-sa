@@ -4590,4 +4590,40 @@
       <xhtml:link rel="alternate" hreflang="uk" href="https://builders-sa.com/uk/zonas/villamartin/"/>
       <xhtml:link rel="alternate" hreflang="x-default" href="https://builders-sa.com/en/zonas/villamartin/"/>
   </url>
+  <url>
+    <loc>https://builders-sa.com/guias/</loc>
+    <lastmod>2026-08-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+      <xhtml:link rel="alternate" hreflang="es-ES" href="https://builders-sa.com/guias/"/>
+      <xhtml:link rel="alternate" hreflang="en-GB" href="https://builders-sa.com/en/guides/"/>
+      <xhtml:link rel="alternate" hreflang="x-default" href="https://builders-sa.com/en/guides/"/>
+  </url>
+  <url>
+    <loc>https://builders-sa.com/en/guides/</loc>
+    <lastmod>2026-08-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+      <xhtml:link rel="alternate" hreflang="es-ES" href="https://builders-sa.com/guias/"/>
+      <xhtml:link rel="alternate" hreflang="en-GB" href="https://builders-sa.com/en/guides/"/>
+      <xhtml:link rel="alternate" hreflang="x-default" href="https://builders-sa.com/en/guides/"/>
+  </url>
+  <url>
+    <loc>https://builders-sa.com/guias/cuanto-cuesta-una-reforma-en-torrevieja/</loc>
+    <lastmod>2026-08-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+      <xhtml:link rel="alternate" hreflang="es-ES" href="https://builders-sa.com/guias/cuanto-cuesta-una-reforma-en-torrevieja/"/>
+      <xhtml:link rel="alternate" hreflang="en-GB" href="https://builders-sa.com/en/guides/renovation-costs-torrevieja/"/>
+      <xhtml:link rel="alternate" hreflang="x-default" href="https://builders-sa.com/en/guides/renovation-costs-torrevieja/"/>
+  </url>
+  <url>
+    <loc>https://builders-sa.com/en/guides/renovation-costs-torrevieja/</loc>
+    <lastmod>2026-08-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+      <xhtml:link rel="alternate" hreflang="es-ES" href="https://builders-sa.com/guias/cuanto-cuesta-una-reforma-en-torrevieja/"/>
+      <xhtml:link rel="alternate" hreflang="en-GB" href="https://builders-sa.com/en/guides/renovation-costs-torrevieja/"/>
+      <xhtml:link rel="alternate" hreflang="x-default" href="https://builders-sa.com/en/guides/renovation-costs-torrevieja/"/>
+  </url>
 </urlset>
