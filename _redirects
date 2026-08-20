@@ -1,2 +1,3 @@
 # Canónica única: apex sin www (brief §9, §13). Cloudflare Pages sirve HTTPS automáticamente.
-https://www.builders-sa.com/* https://builders-sa.com/:splat 301!
+# La redirección www -> apex NO puede vivir aquí: Pages rechaza URLs absolutas
+# como origen ("Only relative URLs are allowed"). La hace functions/_middleware.js.
