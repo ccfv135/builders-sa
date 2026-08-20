@@ -25,7 +25,10 @@
   var SLUG_OVERRIDES = [
     { es: '/reformar-sin-estar-en-espana/', en: '/renovating-from-abroad/', uk: '/remont-na-vidstani/' },
     { es: '/guias/', en: '/guides/' },
-    { es: '/guias/cuanto-cuesta-una-reforma-en-torrevieja/', en: '/guides/renovation-costs-torrevieja/' }
+    { es: '/guias/cuanto-cuesta-una-reforma-en-torrevieja/', en: '/guides/renovation-costs-torrevieja/' },
+    { es: '/guias/cuanto-cuesta-reformar-un-bano/', en: '/guides/bathroom-renovation-cost-torrevieja/' },
+    { es: '/guias/ampliar-o-construir-en-torrevieja/', en: '/guides/building-and-extending-torrevieja/' },
+    { es: '/guias/rehabilitacion-de-fachada-e-ite/', en: '/guides/facade-renovation-ite-costa-blanca/' }
   ];
   function slugOverridePath(lang) {
     for (var i = 0; i < SLUG_OVERRIDES.length; i++) {
@@ -61,7 +64,7 @@
   }
   // Ruta sin el prefijo de idioma actual, para poder reconstruirla en otro idioma.
   function canonicalPath() {
-    var m = path.match(/^\/(en|de|nl|sv|fr|ru)(\/.*|$)/);
+    var m = path.match(/^\/(en|de|nl|sv|fr|ru|uk)(\/.*|$)/);
     var suffix = m ? m[2] : path;
     return suffix && suffix.charAt(0) === '/' ? suffix : '/' + (suffix || '');
   }
