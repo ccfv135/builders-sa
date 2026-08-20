@@ -28,7 +28,8 @@
     { es: '/guias/cuanto-cuesta-una-reforma-en-torrevieja/', en: '/guides/renovation-costs-torrevieja/' },
     { es: '/guias/cuanto-cuesta-reformar-un-bano/', en: '/guides/bathroom-renovation-cost-torrevieja/' },
     { es: '/guias/ampliar-o-construir-en-torrevieja/', en: '/guides/building-and-extending-torrevieja/' },
-    { es: '/guias/rehabilitacion-de-fachada-e-ite/', en: '/guides/facade-renovation-ite-costa-blanca/' }
+    { es: '/guias/rehabilitacion-de-fachada-e-ite/', en: '/guides/facade-renovation-ite-costa-blanca/' },
+    { es: '/reformas-en-torrevieja/', en: '/renovation-company-torrevieja/' }
   ];
   function slugOverridePath(lang) {
     for (var i = 0; i < SLUG_OVERRIDES.length; i++) {
