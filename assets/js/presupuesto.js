@@ -42,6 +42,24 @@
     { id: 'limpieza', label_es: 'Limpieza y repaso', label_en: 'Final clean-up' }
   ];
 
+  // Traducción de los grupos del desplegable de conceptos (optgroup).
+  var GRUPOS_EN = {
+    'Reforma integral': 'Full renovation',
+    'Cocinas y baños': 'Kitchens & bathrooms',
+    'Obra nueva y ampliaciones': 'New builds & extensions',
+    'Piscinas': 'Pools',
+    'Exteriores': 'Outdoor areas',
+    'Comunidades y fachadas': 'Communities & façades',
+    'Mantenimiento': 'Maintenance',
+    'Locales comerciales': 'Commercial premises'
+  };
+
+  // Textos de la fila detallada (etiquetas y placeholder), bilingües.
+  var DETALLE_UI = {
+    es: { fase: 'Fase', descripcion: 'Descripción', descPlaceholder: 'Ej. Plato de ducha de resina antideslizante + instalación', desglosar: 'Desglosar mano de obra / materiales', manoObra: 'Mano de obra (€)', materiales: 'Materiales (€)', importe: 'Importe (€)' },
+    en: { fase: 'Phase', descripcion: 'Description', descPlaceholder: 'E.g. Anti-slip resin shower tray + installation', desglosar: 'Split labour / materials', manoObra: 'Labour (€)', materiales: 'Materials (€)', importe: 'Amount (€)' }
+  };
+
   var PAGO_PRESETS = {
     '50/50': { es: '50% al inicio de obra / 50% a la entrega.', en: '50% upfront / 50% on completion.' },
     '30/40/30': { es: '30% al inicio / 40% a mitad de obra / 30% a la entrega.', en: '30% upfront / 40% at the halfway point / 30% on completion.' },
@@ -102,6 +120,7 @@
   var addLineaBtn = document.getElementById('add-linea');
   var detalleList = document.getElementById('detalle-list');
   var addDetalleBtn = document.getElementById('add-detalle');
+  var presIdioma = document.getElementById('pres_idioma');
   var pagoPreset = document.getElementById('pres_pago_preset');
   var pagoTexto = document.getElementById('pres_pago_texto');
   var generarBtn = document.getElementById('generar-btn');
@@ -137,16 +156,27 @@
 
   if (getToken()) showPanel();
 
+  function currentLang() {
+    return presIdioma.value === 'en' ? 'en' : 'es';
+  }
+
+  // Cuando cambia el idioma del presupuesto, los desplegables (conceptos y
+  // fases) y las etiquetas de las líneas se redibujan en ese idioma.
+  presIdioma.addEventListener('change', function () {
+    renderLineas();
+    renderDetalles();
+  });
+
   // ---------- Condiciones de pago (plantilla rápida) ----------
   pagoPreset.addEventListener('change', function () {
     var key = pagoPreset.value;
     if (key === 'custom' || key === '') { pagoTexto.focus(); return; }
-    pagoTexto.value = PAGO_PRESETS[key].es;
+    pagoTexto.value = PAGO_PRESETS[key][currentLang()];
   });
 
-  // ---------- Sección 1: líneas rápidas por horquilla ----------
+  // ---------- Sección 1: líneas rápidas por horquilla (editable) ----------
 
-  function gruposHtml() {
+  function gruposHtml(lang) {
     var grupos = {};
     var orden = [];
     CONCEPTOS.forEach(function (c) {
@@ -154,14 +184,34 @@
       grupos[c.grupo].push(c);
     });
     return orden.map(function (g) {
-      var opts = grupos[g].map(function (c) { return '<option value="' + c.id + '">' + c.label_es + '</option>'; }).join('');
-      return '<optgroup label="' + g + '">' + opts + '</optgroup>';
+      var grupoLabel = lang === 'en' ? (GRUPOS_EN[g] || g) : g;
+      var opts = grupos[g].map(function (c) {
+        var label = lang === 'en' ? c.label_en : c.label_es;
+        return '<option value="' + c.id + '">' + label + '</option>';
+      }).join('');
+      return '<optgroup label="' + escapeAttr(grupoLabel) + '">' + opts + '</optgroup>';
     }).join('');
+  }
+
+  // Calcula la horquilla por defecto (precio publicado × cantidad) para una
+  // línea. Se aplica al añadir la línea o al cambiar de concepto/cantidad;
+  // a partir de ahí el importe queda libre para editarlo a mano.
+  function aplicarValoresPorDefecto(linea) {
+    var c = conceptosPorId[linea.conceptoId];
+    var qty = Number(linea.cantidad) || 0;
+    if (c.modo === 'm2' || c.modo === 'flat') {
+      linea.horquillaMin = Math.round(c.min * qty);
+      linea.horquillaMax = Math.round(c.max * qty);
+    } else if (c.modo === 'desde' || c.modo === 'desde_mensual') {
+      linea.horquillaDesde = Math.round(c.min * qty);
+    }
   }
 
   function addLinea() {
     lineaSeq++;
-    lineas.push({ key: lineaSeq, conceptoId: CONCEPTOS[0].id, cantidad: 1 });
+    var linea = { key: lineaSeq, conceptoId: CONCEPTOS[0].id, cantidad: 1 };
+    aplicarValoresPorDefecto(linea);
+    lineas.push(linea);
     renderLineas();
   }
 
@@ -170,27 +220,56 @@
     renderLineas();
   }
 
-  function horquillaTexto(linea) {
+  function getLinea(el) {
+    var key = Number(el.getAttribute('data-key'));
+    return lineas.find(function (l) { return l.key === key; });
+  }
+
+  function horquillaInputsHtml(linea, lang) {
     var c = conceptosPorId[linea.conceptoId];
-    var qty = Number(linea.cantidad) || 0;
-    if (c.modo === 'a_medida') return TXT.es.aMedida;
-    if (c.modo === 'desde_mensual') return TXT.es.desdeCantidad + ' ' + formatEUR(c.min * qty, 'es') + ' ' + TXT.es.mesUnidad;
-    if (c.modo === 'desde') return TXT.es.desdeCantidad + ' ' + formatEUR(c.min * qty, 'es') + ' €';
-    return formatEUR(c.min * qty, 'es') + '–' + formatEUR(c.max * qty, 'es') + ' €';
+    if (c.modo === 'a_medida') {
+      return '<div class="linea-horquilla-static">' + TXT[lang].aMedida + '</div>';
+    }
+    if (c.modo === 'desde' || c.modo === 'desde_mensual') {
+      var sufijo = c.modo === 'desde_mensual' ? TXT[lang].mesUnidad : '€';
+      return '<div class="linea-horquilla-inputs"><span>' + TXT[lang].desdeCantidad + '</span>' +
+        '<input type="number" class="linea-horquilla-desde" data-key="' + linea.key + '" min="0" step="10" value="' + linea.horquillaDesde + '">' +
+        '<span>' + sufijo + '</span></div>';
+    }
+    return '<div class="linea-horquilla-inputs">' +
+      '<input type="number" class="linea-horquilla-min" data-key="' + linea.key + '" min="0" step="10" value="' + linea.horquillaMin + '">' +
+      '<span>–</span>' +
+      '<input type="number" class="linea-horquilla-max" data-key="' + linea.key + '" min="0" step="10" value="' + linea.horquillaMax + '">' +
+      '<span>€</span></div>';
+  }
+
+  function actualizarHorquillaInputsRow(row, linea) {
+    var c = conceptosPorId[linea.conceptoId];
+    if (c.modo === 'm2' || c.modo === 'flat') {
+      var minEl = row.querySelector('.linea-horquilla-min');
+      var maxEl = row.querySelector('.linea-horquilla-max');
+      if (minEl) minEl.value = linea.horquillaMin;
+      if (maxEl) maxEl.value = linea.horquillaMax;
+    } else if (c.modo === 'desde' || c.modo === 'desde_mensual') {
+      var desdeEl = row.querySelector('.linea-horquilla-desde');
+      if (desdeEl) desdeEl.value = linea.horquillaDesde;
+    }
   }
 
   function renderLineas() {
+    var lang = currentLang();
     lineasList.innerHTML = lineas.map(function (linea) {
       var c = conceptosPorId[linea.conceptoId];
       var qtyStep = c.modo === 'm2' ? '0.5' : '1';
+      var unidad = lang === 'en' ? c.unidad_en : c.unidad_es;
       var qtyHtml = c.modo === 'a_medida'
         ? '<div class="linea-qty-wrap"><span>—</span></div>'
-        : '<div class="linea-qty-wrap"><input type="number" class="linea-qty" data-key="' + linea.key + '" min="0.5" step="' + qtyStep + '" value="' + linea.cantidad + '"><span>' + c.unidad_es + '</span></div>';
+        : '<div class="linea-qty-wrap"><input type="number" class="linea-qty" data-key="' + linea.key + '" min="0.5" step="' + qtyStep + '" value="' + linea.cantidad + '"><span>' + unidad + '</span></div>';
       return (
         '<div class="linea-row" data-key="' + linea.key + '">' +
-        '<select class="linea-concepto" data-key="' + linea.key + '">' + gruposHtml() + '</select>' +
+        '<select class="linea-concepto" data-key="' + linea.key + '">' + gruposHtml(lang) + '</select>' +
         qtyHtml +
-        '<div class="linea-horquilla">' + horquillaTexto(linea) + '</div>' +
+        horquillaInputsHtml(linea, lang) +
         '<button type="button" class="linea-remove" data-key="' + linea.key + '" aria-label="Eliminar partida">✕</button>' +
         '</div>'
       );
@@ -203,21 +282,29 @@
 
     lineasList.querySelectorAll('.linea-concepto').forEach(function (sel) {
       sel.addEventListener('change', function () {
-        var key = Number(sel.getAttribute('data-key'));
-        var linea = lineas.find(function (l) { return l.key === key; });
+        var linea = getLinea(sel);
         linea.conceptoId = sel.value;
+        aplicarValoresPorDefecto(linea);
         renderLineas();
       });
     });
     lineasList.querySelectorAll('.linea-qty').forEach(function (input) {
       input.addEventListener('input', function () {
-        var key = Number(input.getAttribute('data-key'));
-        var linea = lineas.find(function (l) { return l.key === key; });
+        var linea = getLinea(input);
         linea.cantidad = input.value;
-        var row = input.closest('.linea-row');
-        row.querySelector('.linea-horquilla').textContent = horquillaTexto(linea);
+        aplicarValoresPorDefecto(linea);
+        actualizarHorquillaInputsRow(input.closest('.linea-row'), linea);
         renderTotalLive();
       });
+    });
+    lineasList.querySelectorAll('.linea-horquilla-min').forEach(function (input) {
+      input.addEventListener('input', function () { getLinea(input).horquillaMin = input.value; renderTotalLive(); });
+    });
+    lineasList.querySelectorAll('.linea-horquilla-max').forEach(function (input) {
+      input.addEventListener('input', function () { getLinea(input).horquillaMax = input.value; renderTotalLive(); });
+    });
+    lineasList.querySelectorAll('.linea-horquilla-desde').forEach(function (input) {
+      input.addEventListener('input', function () { getLinea(input).horquillaDesde = input.value; renderTotalLive(); });
     });
     lineasList.querySelectorAll('.linea-remove').forEach(function (btn) {
       btn.addEventListener('click', function () { removeLinea(Number(btn.getAttribute('data-key'))); });
@@ -230,10 +317,11 @@
     var totalMin = 0, totalMax = 0, tieneAbierto = false, tieneMensual = 0, tieneAMedida = false;
     lineas.forEach(function (linea) {
       var c = conceptosPorId[linea.conceptoId];
-      var qty = Number(linea.cantidad) || 0;
-      if (c.modo === 'm2' || c.modo === 'flat') { totalMin += c.min * qty; totalMax += c.max * qty; }
-      else if (c.modo === 'desde') { totalMin += c.min * qty; tieneAbierto = true; }
-      else if (c.modo === 'desde_mensual') { tieneMensual += c.min * qty; }
+      if (c.modo === 'm2' || c.modo === 'flat') {
+        totalMin += Number(linea.horquillaMin) || 0;
+        totalMax += Number(linea.horquillaMax) || 0;
+      } else if (c.modo === 'desde') { totalMin += Number(linea.horquillaDesde) || 0; tieneAbierto = true; }
+      else if (c.modo === 'desde_mensual') { tieneMensual += Number(linea.horquillaDesde) || 0; }
       else if (c.modo === 'a_medida') { tieneAMedida = true; }
     });
     return { totalMin: totalMin, totalMax: totalMax, tieneAbierto: tieneAbierto, tieneMensual: tieneMensual, tieneAMedida: tieneAMedida };
@@ -259,9 +347,10 @@
 
   // ---------- Sección 2: desglose detallado por partidas (fases) ----------
 
-  function fasesOptionsHtml(seleccionada) {
+  function fasesOptionsHtml(seleccionada, lang) {
     return FASES.map(function (f) {
-      return '<option value="' + f.id + '"' + (f.id === seleccionada ? ' selected' : '') + '>' + f.label_es + '</option>';
+      var label = lang === 'en' ? f.label_en : f.label_es;
+      return '<option value="' + f.id + '"' + (f.id === seleccionada ? ' selected' : '') + '>' + label + '</option>';
     }).join('');
   }
 
@@ -282,22 +371,24 @@
   }
 
   function renderDetalles() {
+    var lang = currentLang();
+    var u = DETALLE_UI[lang];
     detalleList.innerHTML = detalles.map(function (d) {
       var montosHtml = d.desglosar
-        ? '<div><label>Mano de obra (€)</label><input type="number" class="detalle-mano" data-key="' + d.key + '" min="0" step="10" value="' + d.manoObra + '"></div>' +
-          '<div><label>Materiales (€)</label><input type="number" class="detalle-materiales" data-key="' + d.key + '" min="0" step="10" value="' + d.materiales + '"></div>'
-        : '<div><label>Importe (€)</label><input type="number" class="detalle-importe" data-key="' + d.key + '" min="0" step="10" value="' + d.importe + '"></div><div></div>';
+        ? '<div><label>' + u.manoObra + '</label><input type="number" class="detalle-mano" data-key="' + d.key + '" min="0" step="10" value="' + d.manoObra + '"></div>' +
+          '<div><label>' + u.materiales + '</label><input type="number" class="detalle-materiales" data-key="' + d.key + '" min="0" step="10" value="' + d.materiales + '"></div>'
+        : '<div><label>' + u.importe + '</label><input type="number" class="detalle-importe" data-key="' + d.key + '" min="0" step="10" value="' + d.importe + '"></div><div></div>';
       return (
         '<div class="detalle-row" data-key="' + d.key + '">' +
           '<div class="detalle-row-top">' +
-            '<div><label>Fase</label><select class="detalle-fase" data-key="' + d.key + '">' + fasesOptionsHtml(d.faseId) + '</select></div>' +
-            '<div><label>Descripción</label><input type="text" class="detalle-desc" data-key="' + d.key + '" placeholder="Ej. Plato de ducha de resina antideslizante + instalación" value="' + escapeAttr(d.descripcion) + '"></div>' +
+            '<div><label>' + u.fase + '</label><select class="detalle-fase" data-key="' + d.key + '">' + fasesOptionsHtml(d.faseId, lang) + '</select></div>' +
+            '<div><label>' + u.descripcion + '</label><input type="text" class="detalle-desc" data-key="' + d.key + '" placeholder="' + escapeAttr(u.descPlaceholder) + '" value="' + escapeAttr(d.descripcion) + '"></div>' +
             '<button type="button" class="detalle-remove" data-key="' + d.key + '" aria-label="Eliminar partida">✕</button>' +
           '</div>' +
           '<div class="detalle-row-bottom">' +
-            '<label class="detalle-desglosar"><input type="checkbox" class="detalle-desglosar-check" data-key="' + d.key + '"' + (d.desglosar ? ' checked' : '') + '> Desglosar mano de obra / materiales</label>' +
+            '<label class="detalle-desglosar"><input type="checkbox" class="detalle-desglosar-check" data-key="' + d.key + '"' + (d.desglosar ? ' checked' : '') + '> ' + u.desglosar + '</label>' +
             montosHtml +
-            '<div class="detalle-row-total">' + formatEUR(importeDetalle(d), 'es') + ' €</div>' +
+            '<div class="detalle-row-total">' + formatEUR(importeDetalle(d), lang) + ' €</div>' +
           '</div>' +
         '</div>'
       );
@@ -341,7 +432,7 @@
   function refreshDetalleRowTotal(input) {
     var d = getDetalle(input);
     var row = input.closest('.detalle-row');
-    row.querySelector('.detalle-row-total').textContent = formatEUR(importeDetalle(d), 'es') + ' €';
+    row.querySelector('.detalle-row-total').textContent = formatEUR(importeDetalle(d), currentLang()) + ' €';
     renderDetalleTotalLive();
   }
 
@@ -401,9 +492,9 @@
       var cantidadTxt = c.modo === 'a_medida' ? '—' : qty + ' ' + unidad;
       var horquillaTxt;
       if (c.modo === 'a_medida') horquillaTxt = TXT[lang].aMedida;
-      else if (c.modo === 'desde_mensual') horquillaTxt = TXT[lang].desdeCantidad + ' ' + formatEUR(c.min * qty, lang) + ' ' + TXT[lang].mesUnidad;
-      else if (c.modo === 'desde') horquillaTxt = TXT[lang].desdeCantidad + ' ' + formatEUR(c.min * qty, lang) + ' €';
-      else horquillaTxt = formatEUR(c.min * qty, lang) + '–' + formatEUR(c.max * qty, lang) + ' €';
+      else if (c.modo === 'desde_mensual') horquillaTxt = TXT[lang].desdeCantidad + ' ' + formatEUR(linea.horquillaDesde, lang) + ' ' + TXT[lang].mesUnidad;
+      else if (c.modo === 'desde') horquillaTxt = TXT[lang].desdeCantidad + ' ' + formatEUR(linea.horquillaDesde, lang) + ' €';
+      else horquillaTxt = formatEUR(linea.horquillaMin, lang) + '–' + formatEUR(linea.horquillaMax, lang) + ' €';
       return { label: label, cantidadTxt: cantidadTxt, horquillaTxt: horquillaTxt };
     });
   }

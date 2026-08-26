@@ -93,7 +93,7 @@
 #lineas-wrap { margin-top: 1.25rem; }
 .presupuesto-lineas-head, .linea-row {
   display: grid;
-  grid-template-columns: minmax(180px, 2.2fr) 110px minmax(140px, 1.2fr) 32px;
+  grid-template-columns: minmax(180px, 2.2fr) 110px minmax(160px, 1.3fr) 32px;
   gap: 0.75rem;
   align-items: center;
 }
@@ -112,7 +112,13 @@
 .linea-row select:focus, .linea-row input:focus { outline: none; border-color: var(--copper); }
 .linea-qty-wrap { display: flex; align-items: center; gap: 0.4rem; }
 .linea-qty-wrap span { font-size: 0.78rem; color: var(--concrete); white-space: nowrap; }
-.linea-horquilla { font-size: 0.88rem; font-weight: 600; color: var(--copper); }
+.linea-horquilla-inputs, .linea-horquilla-static { display: flex; align-items: center; gap: 0.3rem; }
+.linea-horquilla-inputs input {
+  width: 5em; min-width: 0; padding: 0.5em 0.4em !important; text-align: right;
+  font-weight: 600; color: var(--copper);
+}
+.linea-horquilla-inputs span { font-size: 0.78rem; color: var(--concrete); white-space: nowrap; }
+.linea-horquilla-static { font-size: 0.85rem; color: var(--concrete); font-style: italic; }
 .linea-remove {
   background: none; border: none; color: var(--concrete); font-size: 1.1rem; line-height: 1; cursor: pointer;
   padding: 0.3rem; justify-self: end;
