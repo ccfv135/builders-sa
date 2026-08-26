@@ -85,3 +85,84 @@
 .foto-item.excluida { opacity: 0.55; }
 
 .anomalia-aviso { background: rgba(200,150,40,0.1); border: 1px solid rgba(200,150,40,0.4); border-radius: 4px; padding: 0.85rem 1rem; font-size: 0.88rem; margin-bottom: 0.5rem; }
+
+/* --- Generador de presupuestos --- */
+.admin-card-highlight { border-color: var(--copper); background: rgba(139, 90, 60, 0.045); }
+.admin-card-highlight h2 { color: var(--copper-dk); }
+
+#lineas-wrap { margin-top: 1.25rem; }
+.presupuesto-lineas-head, .linea-row {
+  display: grid;
+  grid-template-columns: minmax(180px, 2.2fr) 110px minmax(140px, 1.2fr) 32px;
+  gap: 0.75rem;
+  align-items: center;
+}
+.presupuesto-lineas-head {
+  font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--concrete); padding: 0 0.1rem 0.4rem;
+}
+.linea-row {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.linea-row select, .linea-row input {
+  width: 100%; padding: 0.55em 0.7em; border: 1px solid var(--line-strong); border-radius: 4px;
+  font-size: 0.88rem; background: var(--paper); color: var(--ink);
+}
+.linea-row select:focus, .linea-row input:focus { outline: none; border-color: var(--copper); }
+.linea-qty-wrap { display: flex; align-items: center; gap: 0.4rem; }
+.linea-qty-wrap span { font-size: 0.78rem; color: var(--concrete); white-space: nowrap; }
+.linea-horquilla { font-size: 0.88rem; font-weight: 600; color: var(--copper); }
+.linea-remove {
+  background: none; border: none; color: var(--concrete); font-size: 1.1rem; line-height: 1; cursor: pointer;
+  padding: 0.3rem; justify-self: end;
+}
+.linea-remove:hover { color: #a04a2e; }
+@media (max-width: 640px) {
+  .presupuesto-lineas-head { display: none; }
+  .linea-row { grid-template-columns: 1fr 28px; grid-template-areas: "concepto remove" "qty qty" "horquilla horquilla"; row-gap: 0.5rem; }
+  .linea-row > *:nth-child(1) { grid-area: concepto; }
+  .linea-row > *:nth-child(2) { grid-area: qty; }
+  .linea-row > *:nth-child(3) { grid-area: horquilla; }
+  .linea-row > *:nth-child(4) { grid-area: remove; }
+}
+
+.presupuesto-total-live { margin-top: 0.85rem; padding: 0.85rem 1rem; background: var(--lime); border-radius: 4px; font-size: 0.92rem; }
+.presupuesto-total-live strong { color: var(--copper-dk); }
+
+.presupuesto-actions { display: flex; align-items: center; gap: 1rem; margin-top: 1.5rem; }
+
+.presupuesto-doc-actions { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+.admin-copiado-aviso { color: #4a7a4a; font-size: 0.85rem; font-family: var(--mono); }
+
+.presupuesto-doc { border: 1px solid var(--line-strong); border-radius: 4px; padding: 2rem; background: var(--paper); }
+.pdoc-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 1.5rem; border-bottom: 2px solid var(--ink); padding-bottom: 1.25rem; margin-bottom: 1.5rem; }
+.pdoc-brand { display: flex; align-items: center; gap: 0.75rem; }
+.pdoc-brand img { height: 46px; width: auto; }
+.pdoc-brand-name { font-weight: 700; font-size: 1.05rem; }
+.pdoc-brand-nap { font-size: 0.78rem; color: var(--concrete); margin-top: 0.15rem; }
+.pdoc-meta { text-align: right; font-size: 0.85rem; }
+.pdoc-meta h2 { font-size: 1.15rem; margin: 0 0 0.4rem; }
+.pdoc-meta div { color: var(--concrete); }
+.pdoc-client { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 2rem; margin-bottom: 1.75rem; font-size: 0.92rem; }
+.pdoc-client dt { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--concrete); }
+.pdoc-client dd { margin: 0.1rem 0 0.6rem; }
+.pdoc-table { width: 100%; border-collapse: collapse; margin-bottom: 1.25rem; }
+.pdoc-table th, .pdoc-table td { text-align: left; padding: 0.65rem 0.5rem; border-bottom: 1px solid var(--line); font-size: 0.9rem; }
+.pdoc-table th { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--concrete); }
+.pdoc-table td:last-child, .pdoc-table th:last-child { text-align: right; white-space: nowrap; }
+.pdoc-table tfoot td { border-bottom: none; border-top: 2px solid var(--ink); font-weight: 700; padding-top: 0.85rem; }
+.pdoc-total-note { font-size: 0.8rem; color: var(--concrete); margin: -0.5rem 0 1.25rem; }
+.pdoc-notes { margin-bottom: 1.25rem; font-size: 0.9rem; }
+.pdoc-notes dt { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--concrete); margin-bottom: 0.3rem; }
+.pdoc-disclaimer { font-size: 0.82rem; color: var(--concrete); border-left: 2px solid var(--copper); padding-left: 1rem; margin-bottom: 1rem; }
+.pdoc-validity { font-size: 0.82rem; color: var(--concrete); font-style: italic; margin-bottom: 1.5rem; }
+.pdoc-footer { border-top: 1px solid var(--line); padding-top: 1rem; font-size: 0.8rem; color: var(--concrete); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; }
+.pdoc-footer a { color: var(--copper); }
+
+@media print {
+  .no-print, .portal-header, #login-gate, #cliente-form, #lineas-wrap, #add-linea, .presupuesto-actions, #lineas-vacio-aviso { display: none !important; }
+  body, .admin-main { margin: 0; padding: 0; max-width: none; }
+  .admin-card { border: none; padding: 0; }
+  .presupuesto-doc { border: none; padding: 0; }
+}
