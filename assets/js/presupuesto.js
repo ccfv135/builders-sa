@@ -56,8 +56,8 @@
 
   // Textos de la fila detallada (etiquetas y placeholder), bilingües.
   var DETALLE_UI = {
-    es: { fase: 'Fase', descripcion: 'Descripción', descPlaceholder: 'Ej. Plato de ducha de resina antideslizante + instalación', desglosar: 'Desglosar mano de obra / materiales', manoObra: 'Mano de obra (€)', materiales: 'Materiales (€)', importe: 'Importe (€)' },
-    en: { fase: 'Phase', descripcion: 'Description', descPlaceholder: 'E.g. Anti-slip resin shower tray + installation', desglosar: 'Split labour / materials', manoObra: 'Labour (€)', materiales: 'Materials (€)', importe: 'Amount (€)' }
+    es: { fase: 'Fase', descripcion: 'Descripción', descPlaceholder: 'Ej. Plato de ducha de resina antideslizante + instalación', desglosar: 'Desglosar mano de obra / materiales', manoObra: 'Mano de obra (€)', materiales: 'Materiales (€)', importe: 'Importe (€)', partidaNum: 'Partida {n} de esta fase', addAqui: 'Añadir otra partida en esta fase' },
+    en: { fase: 'Phase', descripcion: 'Description', descPlaceholder: 'E.g. Anti-slip resin shower tray + installation', desglosar: 'Split labour / materials', manoObra: 'Labour (€)', materiales: 'Materials (€)', importe: 'Amount (€)', partidaNum: 'Item {n} in this phase', addAqui: 'Add another item to this phase' }
   };
 
   var PAGO_PRESETS = {
@@ -354,10 +354,23 @@
     }).join('');
   }
 
-  function addDetalle() {
+  // Cada partida nueva arranca en la primera fase que todavía no tenga
+  // ninguna línea, en vez de caer siempre en "Demolición y retirada" — así
+  // al ir añadiendo partidas fase a fase nunca aparece la misma fase (ni
+  // sus datos) que la anterior por defecto.
+  function siguienteFaseLibre() {
+    var usadas = {};
+    detalles.forEach(function (d) { usadas[d.faseId] = true; });
+    var libre = FASES.find(function (f) { return !usadas[f.id]; });
+    return libre ? libre.id : FASES[0].id;
+  }
+
+  function addDetalle(faseId) {
     detalleSeq++;
-    detalles.push({ key: detalleSeq, faseId: FASES[0].id, descripcion: '', desglosar: false, manoObra: '', materiales: '', importe: '' });
+    detalles.push({ key: detalleSeq, faseId: faseId || siguienteFaseLibre(), descripcion: '', desglosar: false, manoObra: '', materiales: '', importe: '' });
     renderDetalles();
+    var nuevaFila = detalleList.querySelector('.detalle-desc[data-key="' + detalleSeq + '"]');
+    if (nuevaFila) nuevaFila.focus();
   }
 
   function removeDetalle(key) {
@@ -370,26 +383,52 @@
     return Number(d.importe) || 0;
   }
 
+  function renderDetalleRowHtml(d, numeroEnFase, lang, u) {
+    var montosHtml = d.desglosar
+      ? '<div><label>' + u.manoObra + '</label><input type="number" class="detalle-mano" data-key="' + d.key + '" min="0" step="10" value="' + d.manoObra + '"></div>' +
+        '<div><label>' + u.materiales + '</label><input type="number" class="detalle-materiales" data-key="' + d.key + '" min="0" step="10" value="' + d.materiales + '"></div>'
+      : '<div><label>' + u.importe + '</label><input type="number" class="detalle-importe" data-key="' + d.key + '" min="0" step="10" value="' + d.importe + '"></div><div></div>';
+    return (
+      '<div class="detalle-row" data-key="' + d.key + '">' +
+        '<div class="detalle-row-top">' +
+          '<span class="detalle-row-badge" title="' + u.partidaNum.replace('{n}', numeroEnFase) + '">' + numeroEnFase + '</span>' +
+          '<div><label>' + u.fase + '</label><select class="detalle-fase" data-key="' + d.key + '">' + fasesOptionsHtml(d.faseId, lang) + '</select></div>' +
+          '<div><label>' + u.descripcion + '</label><input type="text" class="detalle-desc" data-key="' + d.key + '" placeholder="' + escapeAttr(u.descPlaceholder) + '" value="' + escapeAttr(d.descripcion) + '"></div>' +
+          '<button type="button" class="detalle-remove" data-key="' + d.key + '" aria-label="Eliminar partida">✕</button>' +
+        '</div>' +
+        '<div class="detalle-row-bottom">' +
+          '<label class="detalle-desglosar"><input type="checkbox" class="detalle-desglosar-check" data-key="' + d.key + '"' + (d.desglosar ? ' checked' : '') + '> ' + u.desglosar + '</label>' +
+          montosHtml +
+          '<div class="detalle-row-total">' + formatEUR(importeDetalle(d), lang) + ' €</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  // Agrupa las partidas por fase, en el orden de FASES, para que el propio
+  // formulario se vea igual que el documento final: cada fase con línea(s)
+  // aparece bajo su propio título, así nunca se confunde una partida con
+  // la de otra fase — y al cambiar la fase de una partida esta "salta"
+  // visualmente al grupo correcto.
   function renderDetalles() {
     var lang = currentLang();
     var u = DETALLE_UI[lang];
-    detalleList.innerHTML = detalles.map(function (d) {
-      var montosHtml = d.desglosar
-        ? '<div><label>' + u.manoObra + '</label><input type="number" class="detalle-mano" data-key="' + d.key + '" min="0" step="10" value="' + d.manoObra + '"></div>' +
-          '<div><label>' + u.materiales + '</label><input type="number" class="detalle-materiales" data-key="' + d.key + '" min="0" step="10" value="' + d.materiales + '"></div>'
-        : '<div><label>' + u.importe + '</label><input type="number" class="detalle-importe" data-key="' + d.key + '" min="0" step="10" value="' + d.importe + '"></div><div></div>';
+    var porFase = {};
+    detalles.forEach(function (d) {
+      if (!porFase[d.faseId]) porFase[d.faseId] = [];
+      porFase[d.faseId].push(d);
+    });
+
+    detalleList.innerHTML = FASES.filter(function (f) { return porFase[f.id] && porFase[f.id].length; }).map(function (f) {
+      var faseLabel = lang === 'en' ? f.label_en : f.label_es;
+      var filas = porFase[f.id].map(function (d, idx) { return renderDetalleRowHtml(d, idx + 1, lang, u); }).join('');
       return (
-        '<div class="detalle-row" data-key="' + d.key + '">' +
-          '<div class="detalle-row-top">' +
-            '<div><label>' + u.fase + '</label><select class="detalle-fase" data-key="' + d.key + '">' + fasesOptionsHtml(d.faseId, lang) + '</select></div>' +
-            '<div><label>' + u.descripcion + '</label><input type="text" class="detalle-desc" data-key="' + d.key + '" placeholder="' + escapeAttr(u.descPlaceholder) + '" value="' + escapeAttr(d.descripcion) + '"></div>' +
-            '<button type="button" class="detalle-remove" data-key="' + d.key + '" aria-label="Eliminar partida">✕</button>' +
+        '<div class="detalle-fase-group">' +
+          '<div class="detalle-fase-group-head">' +
+            '<h4>' + escapeHtml(faseLabel) + '</h4>' +
+            '<button type="button" class="detalle-fase-add" data-fase="' + f.id + '">+ ' + u.addAqui + '</button>' +
           '</div>' +
-          '<div class="detalle-row-bottom">' +
-            '<label class="detalle-desglosar"><input type="checkbox" class="detalle-desglosar-check" data-key="' + d.key + '"' + (d.desglosar ? ' checked' : '') + '> ' + u.desglosar + '</label>' +
-            montosHtml +
-            '<div class="detalle-row-total">' + formatEUR(importeDetalle(d), lang) + ' €</div>' +
-          '</div>' +
+          filas +
         '</div>'
       );
     }).join('');
@@ -397,6 +436,7 @@
     detalleList.querySelectorAll('.detalle-fase').forEach(function (sel) {
       sel.addEventListener('change', function () {
         getDetalle(sel).faseId = sel.value;
+        renderDetalles(); // la fila salta al grupo de su nueva fase
       });
     });
     detalleList.querySelectorAll('.detalle-desc').forEach(function (input) {
@@ -419,6 +459,9 @@
     });
     detalleList.querySelectorAll('.detalle-remove').forEach(function (btn) {
       btn.addEventListener('click', function () { removeDetalle(Number(btn.getAttribute('data-key'))); });
+    });
+    detalleList.querySelectorAll('.detalle-fase-add').forEach(function (btn) {
+      btn.addEventListener('click', function () { addDetalle(btn.getAttribute('data-fase')); });
     });
 
     renderDetalleTotalLive();
@@ -448,7 +491,7 @@
     detalleList.insertAdjacentElement('afterend', div);
   }
 
-  addDetalleBtn.addEventListener('click', addDetalle);
+  addDetalleBtn.addEventListener('click', function () { addDetalle(); });
 
   // arranque: una línea rápida y una detallada listas para editar
   addLinea();
