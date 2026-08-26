@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
 <link rel="stylesheet" href="/assets/css/main.css?v=14">
 <link rel="stylesheet" href="/assets/css/portal.css?v=2">
-<link rel="stylesheet" href="/assets/css/admin.css?v=4">
+<link rel="stylesheet" href="/assets/css/admin.css?v=5">
 </head>
 <body class="portal-body">
 
@@ -39,7 +39,7 @@
 
     <section class="admin-card no-print">
       <h2>Generador de presupuestos</h2>
-      <p class="admin-help">Añade una línea por cada partida del presupuesto. Las horquillas son exactamente las publicadas en la web (guías y páginas de servicio) — nunca se inventa ninguna cifra. El resultado es orientativo: el precio cerrado sale siempre de la visita técnica.</p>
+      <p class="admin-help">Combina una estimación rápida por categoría con un desglose detallado por partidas, como el que se entrega a un cliente tras la visita técnica. Las horquillas y el IVA son exactamente los ya publicados en la web — nunca se inventa ninguna cifra ni condición.</p>
 
       <form id="cliente-form" class="admin-form">
         <div class="admin-grid">
@@ -53,14 +53,27 @@
               <option value="es">Español</option>
               <option value="en">English</option>
             </select>
-            <p class="admin-help" style="margin:0.35rem 0 0;">Solo ES/EN: son los dos idiomas en los que la empresa atiende directamente. Para el resto, envía la versión en inglés.</p>
+          </div>
+          <div>
+            <label for="pres_obra">Título de la obra</label>
+            <input type="text" id="pres_obra" name="pres_obra" placeholder="Reforma integral de baño">
+          </div>
+          <div>
+            <label for="pres_zona">Zona / ubicación</label>
+            <input type="text" id="pres_zona" name="pres_zona" placeholder="Cabo Roig, Orihuela Costa">
           </div>
           <div class="admin-grid-full">
-            <label for="pres_obra">Vivienda / obra</label>
-            <input type="text" id="pres_obra" name="pres_obra" placeholder="Villa en Cabo Roig, Orihuela Costa">
+            <label for="pres_duracion">Duración estimada</label>
+            <input type="text" id="pres_duracion" name="pres_duracion" placeholder="8-12 días laborables">
           </div>
         </div>
       </form>
+      <p class="admin-help" style="margin-top:0.35rem;">Solo ES/EN: son los dos idiomas en los que la empresa atiende directamente. Para el resto, envía la versión en inglés.</p>
+    </section>
+
+    <section class="admin-card no-print">
+      <h2>1. Estimación rápida por categoría</h2>
+      <p class="admin-help">Horquillas publicadas, útiles para una primera conversación antes de la visita técnica.</p>
 
       <div id="lineas-wrap">
         <div class="presupuesto-lineas-head">
@@ -71,16 +84,62 @@
         </div>
         <div id="lineas-list"></div>
       </div>
-      <button type="button" id="add-linea" class="btn btn-ghost">+ Añadir partida</button>
+      <button type="button" id="add-linea" class="btn btn-ghost">+ Añadir partida rápida</button>
+    </section>
 
-      <div class="admin-subcard">
-        <label for="pres_notas" style="font-family:var(--mono);font-size:0.68rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--concrete);display:block;margin-bottom:0.35rem;">Notas adicionales (opcional)</label>
-        <textarea id="pres_notas" rows="2" placeholder="Cualquier condición particular a incluir en el presupuesto..."></textarea>
+    <section class="admin-card no-print">
+      <h2>2. Desglose detallado por partidas</h2>
+      <p class="admin-help">Importes exactos agrupados por fase de obra — las mismas 9 fases que usa el seguimiento de obra. Es la sección que da un presupuesto con pinta de presupuesto real: descripción, mano de obra y materiales por línea.</p>
+
+      <div id="detalle-list"></div>
+      <button type="button" id="add-detalle" class="btn btn-ghost">+ Añadir partida detallada</button>
+    </section>
+
+    <section class="admin-card no-print">
+      <h2>3. Condiciones del presupuesto</h2>
+      <div class="admin-form">
+        <div class="admin-grid">
+          <div>
+            <label for="pres_iva">IVA aplicable</label>
+            <select id="pres_iva">
+              <option value="none">No indicar en el documento</option>
+              <option value="10">10% (reducido)</option>
+              <option value="21">21% (general)</option>
+            </select>
+          </div>
+          <div>
+            <label for="pres_pago_preset">Condiciones de pago</label>
+            <select id="pres_pago_preset">
+              <option value="">— Elegir plantilla —</option>
+              <option value="50/50">50% al inicio de obra / 50% a la entrega</option>
+              <option value="30/40/30">30% al inicio / 40% a mitad de obra / 30% a la entrega</option>
+              <option value="40/30/30">40% al inicio / 30% a mitad de obra / 30% a la entrega</option>
+              <option value="convenir">A convenir con el cliente</option>
+              <option value="custom">Personalizado — escribir abajo</option>
+            </select>
+          </div>
+          <div class="admin-grid-full">
+            <label for="pres_pago_texto">Texto de condiciones de pago</label>
+            <input type="text" id="pres_pago_texto" placeholder="Elige una plantilla arriba o escribe las condiciones acordadas con este cliente">
+          </div>
+        </div>
+        <p class="admin-help" id="iva-help" style="margin-top:0.25rem;">El 10% aplica si la vivienda tiene más de dos años, el destinatario es un particular o comunidad, y los materiales aportados no superan el 40% de la base imponible; si se supera ese límite, toda la factura va al 21%.</p>
+        <label style="display:flex;align-items:center;gap:0.5rem;font-family:inherit;text-transform:none;letter-spacing:normal;margin-top:0.5rem;">
+          <input type="checkbox" id="pres_garantia" checked style="width:auto;">
+          Incluir cláusula de garantía por escrito
+        </label>
+      </div>
+    </section>
+
+    <section class="admin-card no-print">
+      <div class="admin-subcard" style="margin-top:0;padding-top:0;border-top:none;">
+        <label for="pres_notas" style="font-family:var(--mono);font-size:0.68rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--concrete);display:block;margin-bottom:0.35rem;">Notas / mensaje de cierre (opcional)</label>
+        <textarea id="pres_notas" rows="2" placeholder="Cualquier condición particular, o un mensaje personal de cierre para el cliente..."></textarea>
       </div>
 
       <div class="presupuesto-actions">
         <button type="button" id="generar-btn" class="btn btn-primary">Generar presupuesto</button>
-        <span id="lineas-vacio-aviso" class="admin-error" hidden>Añade al menos una partida.</span>
+        <span id="lineas-vacio-aviso" class="admin-error" hidden>Añade al menos una partida (rápida o detallada).</span>
       </div>
     </section>
 
