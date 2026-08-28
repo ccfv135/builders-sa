@@ -20,7 +20,7 @@
     { id: 'piscina_nueva', grupo: 'Piscinas', label_es: 'Piscina de obra nueva (≈8×4 m)', label_en: 'New in-ground pool (≈8×4 m)', modo: 'flat', min: 25000, max: 45000, unidad_es: 'piscina', unidad_en: 'pool' },
     { id: 'piscina_rehab', grupo: 'Piscinas', label_es: 'Rehabilitación de piscina existente', label_en: 'Renovation of an existing pool', modo: 'flat', min: 4000, max: 12000, unidad_es: 'piscina', unidad_en: 'pool' },
     { id: 'impermeabilizacion_solarium', grupo: 'Exteriores', label_es: 'Impermeabilización de solárium / cubierta', label_en: 'Solarium / roof waterproofing', modo: 'm2', min: 40, max: 80, unidad_es: 'm²', unidad_en: 'm²' },
-    { id: 'pergola', grupo: 'Exteriores', label_es: 'Pérgola', label_en: 'Pergola', modo: 'flat', min: 400, max: 800, unidad_es: 'pérgola', unidad_en: 'pergola' },
+    { id: 'pergola', grupo: 'Exteriores', label_es: 'Pérgola bioclimática', label_en: 'Bioclimatic pergola', modo: 'm2', min: 400, max: 800, unidad_es: 'm²', unidad_en: 'm²' },
     { id: 'fachada_pintura', grupo: 'Comunidades y fachadas', label_es: 'Fachada: pintura y saneo', label_en: 'Façade: painting and repair', modo: 'm2', min: 80, max: 200, unidad_es: 'm²', unidad_en: 'm²' },
     { id: 'impermeabilizacion_cubierta_comunitaria', grupo: 'Comunidades y fachadas', label_es: 'Impermeabilización de cubierta comunitaria', label_en: 'Communal roof waterproofing', modo: 'm2', min: 40, max: 90, unidad_es: 'm²', unidad_en: 'm²' },
     { id: 'ite', grupo: 'Comunidades y fachadas', label_es: 'ITE + informe técnico (desde)', label_en: 'ITE inspection + technical report (from)', modo: 'desde', min: 600, max: null, unidad_es: 'ud', unidad_en: 'unit' },

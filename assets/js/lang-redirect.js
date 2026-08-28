@@ -32,7 +32,10 @@
     { es: '/reformas-en-torrevieja/', en: '/renovation-company-torrevieja/' },
     { es: '/guias/piscinas-en-torrevieja-construccion-y-reforma/', en: '/guides/pool-construction-renovation-torrevieja/' },
     { es: '/guias/renovar-instalaciones-electricas-y-fontaneria/', en: '/guides/renewing-electrics-and-plumbing-costa-blanca/' },
-    { es: '/guias/reformar-vivienda-de-alquiler-entre-temporadas/', en: '/guides/renovating-rental-property-off-season/' }
+    { es: '/guias/reformar-vivienda-de-alquiler-entre-temporadas/', en: '/guides/renovating-rental-property-off-season/' },
+    { es: '/guias/cuanto-cuesta-reformar-una-cocina/', en: '/guides/kitchen-renovation-cost-torrevieja/' },
+    { es: '/guias/terrazas-y-solarium-en-torrevieja/', en: '/guides/terrace-and-solarium-torrevieja/' },
+    { es: '/guias/licencias-y-tramites-para-reformar/', en: '/guides/building-permits-and-paperwork-torrevieja/' }
   ];
   function slugOverridePath(lang) {
     for (var i = 0; i < SLUG_OVERRIDES.length; i++) {
