@@ -3,4 +3,62 @@ Allow: /
 Disallow: /obra/
 Disallow: /admin/
 
+# Rastreadores de asistentes de IA — acceso explícito para que puedan
+# citar/recomendar la web en sus respuestas (ChatGPT, Claude, Perplexity,
+# Gemini, Copilot). El comodín de arriba ya los permite; esto lo deja
+# explícito para evitar cualquier bloqueo por defecto.
+User-agent: GPTBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: GoogleOther
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: BingPreview
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
+User-agent: cohere-ai
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Meta-ExternalAgent
+Allow: /
+
+User-agent: Bytespider
+Allow: /
+
 Sitemap: https://builders-sa.com/sitemap.xml
