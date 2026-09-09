@@ -7,12 +7,12 @@ import { TRIAJE_PROMPT, PROMPT_VERSION as TRIAJE_PROMPT_VERSION } from './prompt
 
 const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions';
 const VISION_MODEL = 'qwen/qwen3.6-27b';
-const TEXT_MODEL = 'llama-3.3-70b-versatile';
+const TEXT_MODEL = 'openai/gpt-oss-120b';
 
-// $ por 1M tokens (input/output), a 2026-07-27. Solo para trazabilidad del caso de éxito (§8 de la spec) — no es facturación real.
+// $ por 1M tokens (input/output), a 2026-09-09. Solo para trazabilidad del caso de éxito (§8 de la spec) — no es facturación real.
 const COSTE_POR_MILLON = {
   'qwen/qwen3.6-27b': { input: 0.6, output: 3.0 },
-  'llama-3.3-70b-versatile': { input: 0.59, output: 0.79 },
+  'openai/gpt-oss-120b': { input: 0.15, output: 0.6 },
 };
 
 function bytesToBase64(bytes) {

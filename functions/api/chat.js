@@ -48,11 +48,11 @@ function jsonResponse(body, status) {
 }
 
 async function checkRateLimit(env, ip) {
-  if (!env.RATE_LIMIT_KV || !ip) return true;
+  if (!env.PORTAL_TOKENS || !ip) return true;
   const key = `chat:${ip}`;
-  const count = parseInt((await env.RATE_LIMIT_KV.get(key)) || '0', 10);
+  const count = parseInt((await env.PORTAL_TOKENS.get(key)) || '0', 10);
   if (count >= 20) return false;
-  await env.RATE_LIMIT_KV.put(key, String(count + 1), { expirationTtl: 3600 });
+  await env.PORTAL_TOKENS.put(key, String(count + 1), { expirationTtl: 3600 });
   return true;
 }
 
@@ -78,7 +78,7 @@ export async function onRequestPost({ request, env }) {
   }
 
   if (!env.GROQ_API_KEY) {
-    return jsonResponse({ ok: false, error: 'not_configured' }, 503);
+    return jsonResponse({ ok: false, error: 'not_configured' }, 200);
   }
 
   const messages = [
@@ -98,7 +98,7 @@ export async function onRequestPost({ request, env }) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'llama-3.3-70b-versatile',
+        model: 'openai/gpt-oss-120b',
         max_tokens: 400,
         temperature: 0.4,
         messages,
@@ -106,14 +106,14 @@ export async function onRequestPost({ request, env }) {
     });
 
     if (!aiRes.ok) {
-      return jsonResponse({ ok: false, error: 'upstream_error' }, 502);
+      return jsonResponse({ ok: false, error: 'upstream_error' }, 200);
     }
 
     const data = await aiRes.json();
     const reply = data.choices?.[0]?.message?.content || '';
     return jsonResponse({ ok: true, reply }, 200);
   } catch {
-    return jsonResponse({ ok: false, error: 'upstream_unreachable' }, 502);
+    return jsonResponse({ ok: false, error: 'upstream_unreachable' }, 200);
   }
 }
 
