@@ -821,6 +821,9 @@
   .prose ul { margin: 1rem 0 1.5rem; display: flex; flex-direction: column; gap: 0.5rem; }
   .prose ul li { padding-left: 1.2em; position: relative; }
   .prose ul li::before { content: "—"; position: absolute; left: 0; color: var(--copper); }
+  .prose ol { margin: 1rem 0 1.5rem; padding-left: 0; display: flex; flex-direction: column; gap: 0.6rem; counter-reset: prose-ol; }
+  .prose ol li { padding-left: 1.8em; position: relative; list-style: none; }
+  .prose ol li::before { counter-increment: prose-ol; content: counter(prose-ol) "."; position: absolute; left: 0; color: var(--copper); font-weight: 600; }
 
   /* --- footer --- */
   .site-footer { background: var(--sea); color: rgba(255,255,255,0.85); padding-block: 4rem 2rem; }
